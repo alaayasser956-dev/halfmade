@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halfmade furniture store</title>
+<meta name="claude:search" content="Clickable prototype of an online store for self-assembly furniture, in the spirit of flat-pack shops like Ikea. Shoppers drag a clock to watch six 3D pieces build themselves, assemble a piece on screen part by part, choose a finish, order a spare part, and check whether the boxes fit in their car. Bold pink, tomato and sky colour fields with birch plywood furniture, and photos of people building and moving in.">
+<meta name="description" content="Halfmade: furniture named after the minutes it takes to build. Build it on screen first.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Onest:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#shop">Skip to the furniture</a>
+
+<header class="top">
+  <a class="mark" href="#home" aria-label="Halfmade, home"><span>Half</span><span>made</span></a>
+  <nav aria-label="Main">
+    <a href="#shop">Furniture</a>
+    <a href="#parts">Spare parts</a>
+    <a href="#moving">Moving</a>
+  </nav>
+  <a class="baglink" href="#bag">Bag <b id="bagcount">0</b></a>
+</header>
+
+<main id="home" class="view">
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wall" id="wall" aria-hidden="true">30</div>
+    <canvas id="floor" aria-label="Six pieces of furniture on a shop floor, each part built at the current minute" role="img"></canvas>
+    <div class="intro">
+      <h1 id="h-hero" tabindex="-1">How many minutes have you got?</h1>
+      <p>Every Halfmade piece is named after the time it takes to build.</p>
+      <div class="acts"><a class="btn" href="#build-nine">Build Nine on screen</a><a class="text" href="#shop">See all six</a></div>
+    </div>
+    <div class="tags" id="tags"></div>
+    <div class="clock">
+      <label for="minutes">Drag the clock</label>
+      <output id="minout" for="minutes">30 minutes</output>
+      <input type="range" id="minutes" min="0" max="60" step="1" value="30">
+      <div class="notches" id="notches"></div>
+    </div>
+  </section>
+
+  <section class="photos" aria-labelledby="h-photos">
+    <h2 id="h-photos">Boxes in the morning, home by night</h2>
+    <img class="wide" src="photos/building.jpg" width="1800" height="1200" loading="lazy" decoding="async" alt="Two people kneel on a wooden floor putting a small table together, with moving boxes stacked behind them">
+    <img class="tall" src="photos/living-room.jpg" width="1200" height="1800" loading="lazy" decoding="async" alt="A pink living room with a mustard sofa, striped cushions and a wooden shelf of books and plants">
+  </section>
+
+  <section id="shop" class="shop" aria-labelledby="h-shop">
+    <h2 id="h-shop">The wider the name, the longer the build</h2>
+    <div id="bands"></div>
+  </section>
+
+  <section id="parts" class="spare" aria-labelledby="h-parts">
+    <img class="photo" src="photos/loose-parts.jpg" width="960" height="1706" loading="lazy" decoding="async" alt="Seen from above, someone sits on the floor with a coffee beside an open box, wooden dowels and bags of screws">
+    <div class="copy">
+      <h2 id="h-parts">Lost a bit? Tap it.</h2>
+      <p>Every part of every piece can be ordered on its own. Point at the one that rolled under the fridge.</p>
+      <div class="pick" id="sparepick" role="group" aria-label="Choose a piece"></div>
+      <div class="found" aria-live="polite"><strong id="partname">Pick a part</strong><span id="partinfo">Tap the drawing or use the list.</span>
+        <button class="btn" id="partadd" disabled>Add this part to the bag</button></div>
+      <ul class="partlist" id="partlist"></ul>
+    </div>
+    <canvas id="spare" role="img" aria-label="The piece pulled apart, with every part separate"></canvas>
+  </section>
+
+  <section id="moving" class="moving" aria-labelledby="h-moving">
+    <img class="photo" src="photos/moving-day.jpg" width="1300" height="1950" loading="lazy" decoding="async" alt="Two friends on moving day, one holding a vase of leaves, the other packing a box on a green sofa">
+    <h2 id="h-moving">Moving out? Run it backwards.</h2>
+    <canvas id="bed" role="img" aria-label="A bed that comes apart and packs back into its box"></canvas>
+    <div class="undo">
+      <p id="bedsay">Everything we make comes apart the way it went together, and fits the box it came in.</p>
+      <label for="unbuild" class="ends"><span>Built</span><span>Boxed</span></label>
+      <input type="range" id="unbuild" min="0" max="100" step="1" value="0" aria-label="Take the bed apart">
+    </div>
+  </section>
+
+  <footer>
+    <div class="mark big" aria-hidden="true"><span>Half</span><span>made</span></div>
+    <p>We make half. You make the other half.</p>
+    <nav aria-label="Footer"><a href="#shop">Furniture</a><a href="#parts">Spare parts</a><a href="#moving">Moving</a><a href="#bag">Bag</a></nav>
+    <p class="small">Concept prototype. Halfmade, its pieces, prices and policies are samples, and checkout is not connected.</p>
+    <p class="small">The photos set the scene and do not show Halfmade furniture. They are by <a href="https://www.pexels.com/photo/woman-in-white-long-sleeve-shirt-and-black-pants-sitting-on-floor-4554425/">cottonbro studio</a>, <a href="https://www.pexels.com/photo/cozy-living-room-interior-with-art-decor-39575845/">Valeria</a>, <a href="https://www.pexels.com/photo/woman-assembling-furniture-with-coffee-in-cozy-setting-30744653/">Juliana Levin Schottz</a> and <a href="https://www.pexels.com/photo/couple-friends-women-glass-7464475/">RDNE Stock project</a>, from Pexels.</p>
+  </footer>
+</main>
+
+<main id="build" class="view" hidden>
+  <div class="bench">
+    <canvas id="stage" role="img" aria-label="Your build so far. Drag to look around it."></canvas>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="benchtools">
+      <button id="undo">Undo</button><button id="finish">Finish it for me</button><button id="sound" aria-pressed="true">Sound on</button>
+    </div>
+    <div class="tray" id="tray" role="group" aria-label="Parts still to add"></div>
+  </div>
+  <div class="info">
+    <a class="text back" href="#shop">All furniture</a>
+    <h1 id="b-name" class="pname" tabindex="-1">Nine</h1>
+    <p id="b-line" class="lede"></p>
+    <div class="meter"><span id="b-time"></span><progress id="b-prog" max="100" value="0" aria-label="Build progress"></progress></div>
+    <fieldset class="paint"><legend>Finish: <span id="b-finish"></span></legend><div id="b-paints"></div></fieldset>
+    <button class="btn wide" id="b-add">Add to bag</button>
+    <p id="b-added" class="added" role="status"></p>
+    <dl id="b-facts"></dl>
+  </div>
+</main>
+
+<main id="bag" class="view" hidden>
+  <div class="load">
+    <canvas id="boot" role="img" aria-label="Your boxes loaded into the vehicle you chose"></canvas>
+    <div class="rides" id="rides" role="group" aria-label="How will you carry it?"></div>
+  </div>
+  <div class="lines">
+    <h1 id="g-title" tabindex="-1">Will it fit?</h1>
+    <p id="g-fit" class="lede" aria-live="polite"></p>
+    <ul id="g-lines"></ul>
+    <div class="sum" id="g-sum"></div>
+  </div>
+</main>
+
+<noscript><p class="nojs">The 3D shop needs JavaScript. The six pieces: Nine, a stool. Fourteen, a side table. Twenty-two, a lounge chair. Thirty, a desk. Thirty-eight, a bookcase. Fifty-five, a bed.</p></noscript>
+<script src="three.min.js"></script>
+<script src="models.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
