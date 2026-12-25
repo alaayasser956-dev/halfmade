@@ -99,7 +99,7 @@ function partShot(part) {
 
 /* ================= 1. the shop floor ================= */
 const floor = new Stage('floor', 4.2), pieces = PIECES.map(d => { const p = new Piece(d); p.group.position.set(d.at[0], 0, d.at[1]); floor.scene.add(p.group); return p; });
-const slider = $('minutes'), START = 30; let goal = calm.matches ? START : 0, now = goal, auto = !calm.matches, focusX = 0, hold = .7;
+const slider = $('minutes'), START = 60; let goal = calm.matches ? START : 0, now = goal, auto = !calm.matches, focusX = 0, hold = .7;
 floor.yaw = .1; floor.pitch = .17;
 $('tags').innerHTML = PIECES.map(p => `<button data-id="${p.id}"><b>${p.name}</b><span></span></button>`).join('');
 $('notches').innerHTML = PIECES.map(p => `<button data-min="${p.min}" style="left:${p.min / 60 * 100}%" aria-label="Go to ${p.min} minutes, ${p.what.toLowerCase()} finished">${p.min}</button>`).join('');
@@ -123,11 +123,13 @@ floor.after = w => {
     const d = p.def, t = tags[i], show = !floor.slim || d === floor.near, up = now >= d.min - .01; t.hidden = !show; if (!show) return;
     const [x, y] = floor.screen(new THREE.Vector3(d.at[0], p.size.y + .1, d.at[1]));
     t.classList.toggle('up', up); t.lastChild.textContent = up ? `${d.what}, ${money(d.price)}` : `${Math.ceil(d.min - now)} min to go`;
-    t.style.transform = `translate(${clamp(x, 60, w - 60).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    t.style.transform = `translate(${clamp(x, 60, w - 60).toFixed(1)}px, ${(floor.slim ? Math.max(y, floor.top + 52) : y).toFixed(1)}px) translate(-50%, -100%)`;
   });
 };
+const CHAIR_X = byId('twentytwo').at[0], DESK_X = byId('thirty').at[0]; // once the bookcase is in view, a short phone steps back so nothing tall runs into the words
 { const place = floor.place; floor.place = function () { // desktop shows the whole room, a phone follows the piece being finished
-  const w = this.c.clientWidth, h = this.c.clientHeight, slim = w < 820, W = slim ? 2.35 : 7.15; this.fit = [W, .1];
+  const w = this.c.clientWidth, h = this.c.clientHeight, slim = w < 820, top = slim ? $('floor').parentNode.querySelector('.intro').getBoundingClientRect().bottom - this.c.getBoundingClientRect().top : 0,
+    tallRoom = Math.max(2.35, 1.95 * w / Math.max(120, .74 * h - top)), W = slim ? 2.35 + (tallRoom - 2.35) * ease(clamp((focusX - CHAIR_X) / (DESK_X - CHAIR_X))) : 7.15; floor.top = top; this.fit = [W, .1];
   const tall = W * h / w; this.look.set(slim ? focusX : .06, tall * (slim ? .24 : .225), 0); place.call(this); }; }
 const setGoal = v => { auto = false; goal = +v; };
 slider.addEventListener('input', () => setGoal(slider.value));
