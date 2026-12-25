@@ -23,7 +23,7 @@ Then go to http://localhost:8000.
 | `models.js` | The furniture: parts, sizes, finishes and prices |
 | `app.js` | The 3D scenes, builder, spare parts and bag |
 | `three.min.js` | three.js, bundled so the site needs no install |
-| `photos/` | Scene photos |
+| `photos/` | Scene photos, with lighter copies for phones in `photos/small/` |
 
 ## Credits
 

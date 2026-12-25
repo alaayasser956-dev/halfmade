@@ -1,6 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const phone = matchMedia('(max-width: 820px)'), hovers = matchMedia('(hover: hover)');
 const money = n => n ? '$' + n.toLocaleString('en-US') : 'Free';
 const byId = id => PIECES.find(p => p.id === id);
 const wide = min => Math.round(50 + (min - 9) / 46 * 100);   // 9 minutes = narrowest name, 55 = widest
@@ -30,7 +31,7 @@ function newScene(spread = 4) {
   const s = new THREE.Scene();
   s.add(new THREE.HemisphereLight(0xffffff, 0xf3b6bf, 2.1));
   const sun = new THREE.DirectionalLight(0xfff3e4, 2.6); sun.position.set(-3.2, 6, 4.6); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .012; sun.shadow.radius = 5;
+  sun.shadow.mapSize.setScalar(phone.matches ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .012; sun.shadow.radius = 5;
   Object.assign(sun.shadow.camera, { left: -spread, right: spread, top: spread, bottom: -spread, near: .5, far: 18 }); s.add(sun);
   const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ color: INK, opacity: .24 }));
   fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl); s.userData.floor = fl; return s;
@@ -140,7 +141,7 @@ floor.c.addEventListener('click', e => { const p = pieceAt(e); if (p) location.h
 /* ================= 2. the range ================= */
 $('bands').innerHTML = PIECES.map(p => `<a class="band ${p.band}" href="#build-${p.id}"><div><span class="bname" style="${setName(wide(p.min))}">${p.name}</span><span class="bmeta"><b>${p.what}, ${money(p.price)}</b><span>${p.line}</span><u>Build it</u></span></div><div class="pic"><img class="made" alt="${p.what} in ${FINISHES[p.finish].label.toLowerCase()}, built"><img class="flat" alt=""></div></a>`).join('');
 function fillBands() { // one picture per tick so the page stays quick
-  const jobs = PIECES.flatMap((p, i) => [() => { $('bands').children[i].querySelector('.made').src = madeShot(p.id, p.finish); }, () => { $('bands').children[i].querySelector('.flat').src = flatShot(p.id); }]);
+  const jobs = PIECES.flatMap((p, i) => [() => { $('bands').children[i].querySelector('.made').src = madeShot(p.id, p.finish); }, ...(hovers.matches ? [() => { $('bands').children[i].querySelector('.flat').src = flatShot(p.id); }] : [])]);
   const go = () => { const j = jobs.shift(); if (j) { j(); setTimeout(go, 30); } }; if (gl) go();
 }
 
@@ -195,13 +196,11 @@ function cartonMesh(size, name) {
 }
 
 /* ================= 5. build it yourself ================= */
-const bench = new Stage('stage', 2.4); bench.pitch = .3; let B = null, soundOn = true, audio = null;
-function knock(f = 1) { // a wooden tap, made on the spot
-  if (!soundOn) return; try {
-    audio = audio || new AudioContext(); const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(340 * f, t); o.frequency.exponentialRampToValueAtTime(120 * f, t + .07); g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .13); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .14);
-  } catch { /* no audio here */ }
-}
+const bench = new Stage('stage', 2.4); bench.pitch = .3; let B = null;
+{ const place = bench.place; bench.place = function () { // a phone draws the piece smaller and lower, clear of the hint and the buttons
+  const slim = phone.matches, w = this.c.clientWidth, h = this.c.clientHeight, fit = this.fit;
+  if (slim) { this.fit = [fit[0], fit[1] * 1.35]; this.cam.setViewOffset(w, h, 0, h < 460 ? -26 : -50, w, h); } else this.cam.clearViewOffset();
+  place.call(this); this.fit = fit; }; }
 function openBuild(id) {
   if (B) { bench.scene.remove(B.piece.group); if (B.ghost) B.piece.group.remove(B.ghost); }
   const def = byId(id), piece = new Piece(def), queue = piece.parts.slice(); bench.scene.add(piece.group);
@@ -231,7 +230,7 @@ function refresh(msg) {
   $('b-time').textContent = end ? `Built. At home that is ${mins(B.def.min)}.` : B.done ? `Minute ${m} of ${B.def.min}` : `${mins(B.def.min)} at home, about ${all} drags here`;
   let w = Math.round(50 + 80 * k); const el = $('b-name'); // the name fills out as the piece does, up to the width of its column
   do { el.style.cssText = setName(w); w -= 4; } while (w > 46 && el.scrollWidth > el.clientWidth);
-  $('hint').textContent = msg || (end ? 'Built. Now you know how.' : (B.done ? '' : 'Drag the part up. ') + u[0].s.say);
+  $('hint').textContent = msg || (end ? 'Built. Now you know how.' : (B.done ? '' : 'Drag the part up, or tap it. ') + u[0].s.say);
   $('undo').disabled = !B.done; $('finish').disabled = end; bench.dirty = true;
 }
 function land(from) { // send the current part from where it is to where it belongs
@@ -240,7 +239,7 @@ function land(from) { // send the current part from where it is to where it belo
     q.mesh.visible = true; const p0 = from ? q.mesh.position.clone() : q.p.clone().addScaledVector(c, .5).add(new THREE.Vector3(0, q.p.y > .1 ? .35 : .15, 0)), q0 = from ? q.mesh.quaternion.clone() : q.fq.clone();
     if (calm.matches) { q.mesh.position.copy(q.p); q.mesh.quaternion.copy(q.q); } else { q.mesh.position.copy(p0); B.flying.push({ q, p0, q0, t: -i * .04, d: from ? .16 : .42 }); }
   });
-  setTimeout(() => knock(1 + Math.random() * .25), calm.matches ? 0 : from ? 130 : 400); B.done++; if (B.done === B.units.length) { B.spin = calm.matches ? 0 : 1; setTimeout(() => knock(.7), 560); } refresh();
+  B.done++; if (B.done === B.units.length) B.spin = calm.matches ? 0 : 1; refresh();
 }
 bench.step = dt => {
   if (!B) return false; let mv = false;
@@ -251,7 +250,7 @@ bench.step = dt => {
   return mv;
 };
 function undoOne() {
-  if (!B.done) return; B.done--; B.spin = 0; const u = B.units[B.done]; B.flying = B.flying.filter(f => !u.includes(f.q)); u.forEach(q => { q.mesh.visible = false; }); knock(.8); refresh();
+  if (!B.done) return; B.done--; B.spin = 0; const u = B.units[B.done]; B.flying = B.flying.filter(f => !u.includes(f.q)); u.forEach(q => { q.mesh.visible = false; }); refresh();
 }
 let runner = 0;
 function finishAll() { clearInterval(runner); if (calm.matches) { while (B.done < B.units.length) land(); return; } land(); const mine = B; runner = setInterval(() => { if (B !== mine || $('build').hidden || B.done >= B.units.length) clearInterval(runner); else land(); }, 330); }
@@ -281,10 +280,9 @@ $('tray').addEventListener('click', e => {
 });
 let orbit = null;
 bench.c.addEventListener('pointerdown', e => { orbit = [e.clientX, e.clientY]; bench.c.setPointerCapture(e.pointerId); B.spin = 0; });
-bench.c.addEventListener('pointermove', e => { if (!orbit) return; bench.yaw -= (e.clientX - orbit[0]) * .008; bench.pitch = clamp(bench.pitch + (e.clientY - orbit[1]) * .005, .03, 1.2); orbit = [e.clientX, e.clientY]; bench.dirty = true; });
+bench.c.addEventListener('pointermove', e => { if (!orbit) return; bench.yaw -= (e.clientX - orbit[0]) * .008; if (e.pointerType !== 'touch') bench.pitch = clamp(bench.pitch + (e.clientY - orbit[1]) * .005, .03, 1.2); orbit = [e.clientX, e.clientY]; bench.dirty = true; });
 for (const n of ['pointerup', 'pointercancel']) bench.c.addEventListener(n, () => { orbit = null; });
 $('undo').addEventListener('click', () => { clearInterval(runner); undoOne(); }); $('finish').addEventListener('click', finishAll);
-$('sound').addEventListener('click', e => { soundOn = !soundOn; e.target.setAttribute('aria-pressed', soundOn); e.target.textContent = soundOn ? 'Sound on' : 'Sound off'; });
 $('b-paints').addEventListener('click', e => { if (e.target.dataset.f) setFinish(e.target.dataset.f); });
 $('b-add').addEventListener('click', () => { addLine({ id: B.def.id, finish: B.finish }); $('b-added').innerHTML = `${B.def.name} is in your bag. <a href="#bag">See if it fits your car</a>`; });
 
@@ -333,6 +331,8 @@ $('g-lines').addEventListener('click', e => { const b = e.target.closest('button
 $('g-sum').addEventListener('click', e => { if (e.target.id === 'pay') $('payinfo').textContent = 'Checkout is not connected in this prototype. Nothing was ordered.'; });
 
 /* ================= views ================= */
+const bar = document.querySelector('.top'), stick = () => bar.classList.toggle('stuck', scrollY > 12);
+addEventListener('scroll', stick, { passive: true }); stick();
 let shown = 'home';
 function route(first) {
   const h = location.hash.slice(1), b = h.startsWith('build-') && byId(h.slice(6)), view = b ? 'build' : h === 'bag' ? 'bag' : 'home', changed = view !== shown || b; shown = view;
